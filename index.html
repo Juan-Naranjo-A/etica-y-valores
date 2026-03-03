@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actividad dinámica: Riesgo psicosocial</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #e7b0f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Barra de estrés */
+#stressContainer {
+    width: 100%;
+    background: #ddd;
+}
+
+#stressBar {
+    height: 25px;
+    width: 0%;
+    background: yellow;
+    transition: width 0.4s, background 0.4s;
+}
+
+/* Contenedor */
+#container {
+    max-width: 600px;
+    width: 90%;
+    margin-top: 40px;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px;
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    background: #2E7D32;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1B5E20;
+}
+
+.hidden {
+    display: none;
+}
+
+#timer {
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.result-image {
+    margin-top: 20px;
+}
+
+.result-image img {
+    max-width: 100%;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="stressContainer">
+    <div id="stressBar"></div>
+</div>
+
+<div id="container">
+
+<div id="intro">
+    <h2>Actividad dinámica: Riesgo psicosocial</h2>
+    <p>
+    Se tienen que elegir las respuestas más oportunas para cada situación presentada.
+    Tendrás 30 segundos por pregunta. Si no respondes, aumentará tu nivel de estrés.
+    </p>
+    <p>
+    Si el estrés llega al máximo, el juego termina.
+    Si completas las 10 situaciones manteniendo el control,
+    demostrarás una adecuada gestión de los riesgos psicosociales.
+    </p>
+    <button onclick="startGame()">Comenzar Preguntas</button>
+</div>
+
+<div id="gameArea" class="hidden">
+    <p id="timer">Tiempo: 30</p>
+    <h3 id="question"></h3>
+    <div id="answers"></div>
+</div>
+
+<div id="result" class="hidden"></div>
+
+</div>
+
+<script>
+const questions = [
+{ q:"Tu jefe te dice que tienes que trabajar horas extras sin poder negarte",
+answers:["Quejarte y discutir con él","Llevar este caso a recursos humanos y buscar apoyo"],correct:1},
+{ q:"Un compañero te insulta en el trabajo",
+answers:["Solicitar amablemente que deje de hacerlo","Aguantar los insultos sin decir nada"],correct:0},
+{ q:"Te piden que hagas un trabajo que no te tocaba hacer",
+answers:["Explicar que no es parte de lo que debes hacer","Hacer el trabajo de mala manera"],correct:0},
+{ q:"Te echan la culpa de los problemas que hay",
+answers:["Sufrir en silencio","Explicar que no eres responsable de eso"],correct:1},
+{ q:"Te despiden injustamente",
+answers:["Solicitar una acción de tutela","Discutir con el jefe"],correct:0},
+{ q:"Te dejan mucho trabajo",
+answers:["Pedir ayuda","Trabajar para cumplirlo sin pedir ayuda"],correct:0},
+{ q:"Hay peleas constantes",
+answers:["Crear más conflictos","Buscar diálogo"],correct:1},
+{ q:"Fallan los dispositivos",
+answers:["Preocuparte","Buscar soluciones"],correct:1},
+{ q:"Toman decisiones sin tu participación",
+answers:["Hablar para participar","Sentirte excluido"],correct:0},
+{ q:"Sientes que afecta tu salud mental",
+answers:["Seguir sin preocupaciones","Buscar apoyo profesional"],correct:1}
+];
+
+let current = 0;
+let stress = 0;
+let correctAnswers = 0;
+let time = 30;
+let interval;
+
+function startGame(){
+document.getElementById("intro").classList.add("hidden");
+document.getElementById("gameArea").classList.remove("hidden");
+loadQuestion();
+}
+
+function loadQuestion(){
+if(current>=questions.length){endGame();return;}
+time=30;
+document.getElementById("timer").textContent="Tiempo: "+time;
+document.getElementById("question").textContent=questions[current].q;
+const answersDiv=document.getElementById("answers");
+answersDiv.innerHTML="";
+questions[current].answers.forEach((ans,i)=>{
+const btn=document.createElement("button");
+btn.textContent=ans;
+btn.onclick=()=>checkAnswer(i);
+answersDiv.appendChild(btn);
+});
+interval=setInterval(countdown,1000);
+}
+
+function countdown(){
+time--;
+document.getElementById("timer").textContent="Tiempo: "+time;
+if(time<=0){clearInterval(interval);increaseStress();}
+}
+
+function checkAnswer(choice){
+clearInterval(interval);
+if(choice===questions[current].correct){correctAnswers++;}
+else{increaseStress();return;}
+current++;
+loadQuestion();
+}
+
+function increaseStress(){
+stress+=10;
+updateStressBar();
+if(stress>=100){endGame();}
+else{current++;loadQuestion();}
+}
+
+function updateStressBar(){
+const bar=document.getElementById("stressBar");
+bar.style.width=stress+"%";
+if(stress<50)bar.style.background="yellow";
+else bar.style.background="red";
+}
+
+function endGame(){
+clearInterval(interval);
+document.getElementById("gameArea").classList.add("hidden");
+const resultDiv=document.getElementById("result");
+resultDiv.classList.remove("hidden");
+
+let reflection;
+let imageUrl;
+
+if(stress>=100){
+reflection="Llegaste al límite de estrés. Debes controlar los impulsos que te llevan a reaccionar de forma negativa, trata de buscar ayuda de vez en cuando para que no te afecte en tu salud mental.";
+imageUrl="https://i.pinimg.com/736x/8f/50/7d/8f507d1cdd52d4cf5c383f6ff17c6f61.jpg";
+}
+else if(correctAnswers>=8){
+reflection="Lo hiciste bien. Tienes una buena capacidad de responder ante estas situaciones laborales, siempre puedes buscar ayuda cuando lo veas necesario para que no afecte tus emociones.";
+imageUrl="https://i.pinimg.com/736x/b8/a1/6a/b8a16ad94fd3b1124d0eb757d7417a55.jpg";
+}
+else if(correctAnswers>=5){
+reflection="Está bien pero puedes mejorar. Tienes una capacidad de respuesta normal, pero siempre tienes que trabajar para que no te afecte en tu salud mental, siempre puedes buscar ayuda.";
+imageUrl="https://i.pinimg.com/736x/52/24/b2/5224b28e8a63e68c4d14e1943292fb89.jpg";
+}
+else{
+reflection="Debes mejorar tu manejo emocional, siempre puedes buscar apoyo profesional o hablar con alguien si lo requieres, no está mal pedir ayuda y ayuda bastante en la forma en la que desarrollas tus sentimientos.";
+imageUrl="https://i.pinimg.com/736x/90/68/d3/9068d39a1cc4173c33a69bd11a127fab.jpg";
+}
+
+resultDiv.innerHTML=`
+<h3>Simulación Finalizada</h3>
+<p>Respuestas correctas: ${correctAnswers} de 10</p>
+<p>Nivel de estrés final: ${stress}%</p>
+<p><strong>Reflexión:</strong> ${reflection}</p>
+
+<div class="result-image">
+<img src="${imageUrl}" alt="Imagen de reflexión">
+</div>
+
+<button onclick="location.reload()">Reiniciar</button>
+`;
+}
+</script>
+
+</body>
+</html>
